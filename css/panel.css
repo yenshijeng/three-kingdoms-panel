@@ -21,3 +21,5 @@ nav button{background:none;border:0;color:inherit;font:inherit;padding:8px 0;cur
 dialog{border:1px solid var(--gold);background:var(--paper);border-radius:14px;max-width:380px;width:92%;color:var(--ink)}
 dialog::backdrop{background:#0009}.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--card);font:inherit;cursor:pointer}
 .map{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.zhou{border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center;background:#e9dcbc;font-size:14px}.zhou small{display:block;color:#77644a;font-size:11px;margin-top:2px}.zhou.me{outline:2px solid var(--red);background:#f7ecd2}.zhou.chaos{background:#e3c9b8}
+
+.field{display:block;margin:10px 0;font-size:14px}.field input,.field select{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;color:var(--ink)}

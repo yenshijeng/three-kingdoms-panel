@@ -3,13 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>三國立志傳</title>
 <link rel="stylesheet" href="css/panel.css"></head><body><div class="phone">
-<header><div><h1>三國立志傳</h1><div class="sub">中平元年・正月上旬・潁川</div></div><div class="seal">白身</div></header>
-<section class="stats"><div class="stat">年齡<b>18</b></div><div class="stat">金錢<b>120</b></div><div class="stat">名聲<b>5</b></div><div class="stat">行動點<b id="ap">3</b></div></section>
+<header><div><h1>三國立志傳</h1><div class="sub" id="subline">中平元年・正月上旬・潁川</div></div><div class="seal" id="seal">白身</div></header>
+<section class="stats"><div class="stat">年齡<b id="statAge">18</b></div><div class="stat">金錢<b id="statMoney">120</b></div><div class="stat">名聲<b id="statFame">5</b></div><div class="stat">行動點<b id="ap">3</b></div></section>
 <main>
 <section class="page on" id="p-人物">
-<div class="card"><h2>身分階梯</h2><p class="muted">白身 → 鄉勇 → 屯長 → 校尉。下一階：名聲 20、武藝 30、完成委託 3 件。</p><div class="bar"><i style="width:28%"></i></div></div>
+<div class="card"><h2>身分階梯</h2><p class="muted" id="ladderText">白身 → 鄉勇 → 屯長 → 校尉。</p><div class="bar"><i id="ladderBar" style="width:0%"></i></div></div>
 <div class="card"><h2>技能</h2><div id="skills"></div></div>
-<div class="card"><h2>年表</h2><p class="muted">184 年：天下將亂，黃巾暗起。你在潁川聽見了第一聲風雷。</p></div>
+<div class="card"><h2>年表</h2><p class="muted" id="chronicleText">184 年：天下將亂，黃巾暗起。</p></div>
+<div class="card"><h2>存檔</h2><p class="muted" id="saveStatus">尚未讀取存檔。</p><div class="chips"><button class="chip" onclick="exportSave()">匯出存檔碼</button><button class="chip" onclick="importSave()">匯入存檔碼</button><button class="chip" onclick="resetSave()">重新創角</button></div></div>
 </section>
 <section class="page" id="p-交遊">
 <div class="card"><h2>待處理 <span class="dot"></span></h2><p class="muted">一封挑戰書送到門前：城外遊俠想與你切磋武藝。</p><button class="act" onclick="duel.showModal()">應戰</button></div>
@@ -41,6 +42,16 @@
 <button class="choice" data-bonus="0.02" onclick="pick(this)">守勢待變（穩健）</button>
 <button class="choice" data-bonus="0.12" onclick="pick(this)">詐敗誘敵（高風險）</button>
 <p id="duelResult" class="muted"></p><button class="act" onclick="sendDuel()">送 AI 演出</button><button class="act ghost" onclick="duel.close()">關閉</button></dialog>
+<dialog id="creation"><h2>立志創角</h2>
+<p class="muted">中平元年（184），天下將亂。你是誰，從哪裡起步？創角後狀態保存在本機面板，之後每旬結算與 AI 事件入帳都會自動存檔。</p>
+<label class="field">姓名<input id="cName" maxlength="12" placeholder="例：沈孤鴻"></label>
+<label class="field">字<input id="cZi" maxlength="8" placeholder="例：子遠（可空）"></label>
+<label class="field">年齡<input id="cAge" type="number" min="14" max="40" value="18"></label>
+<label class="field">籍貫<select id="cBirth"><option>豫州</option><option>冀州</option><option>徐州</option><option>荊州</option><option>益州</option><option>涼州</option><option>幽州</option><option>揚州</option></select></label>
+<p class="muted">起點身分（決定初始技能與盤纏）</p><div class="chips" id="cOrigins"></div>
+<p class="muted" id="cPreview"></p>
+<button class="act" onclick="confirmCreation()">就此立志，開始一生</button>
+<p class="muted" id="cError"></p></dialog>
 <script src="js/state.js"></script>
 <script src="js/store.js"></script>
 <script src="js/engine.js"></script>
