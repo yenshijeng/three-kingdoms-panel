@@ -1,0 +1,50 @@
+/* 三國立志傳 狀態模型。面板本地保存，玩家訊息只附本回合需要的摘要。 */
+window.SGState = (function () {
+  var SKILLS = ['武藝','統率','智謀','政治','魅力','辯才','醫術','商才','騎術','弓術','文學','琴藝'];
+  var ORIGINS = {
+    '鄉勇':     { skills: { '武藝': 35, '統率': 20, '騎術': 20 } },
+    '寒門士子': { skills: { '智謀': 35, '辯才': 25, '文學': 30 } },
+    '商家子弟': { skills: { '商才': 35, '魅力': 20, '政治': 15 }, money: 400 },
+    '遊俠':     { skills: { '武藝': 30, '魅力': 30, '弓術': 20 } }
+  };
+  function initial(opts) {
+    opts = opts || {};
+    var skills = {};
+    SKILLS.forEach(function (s) { skills[s] = 10; });
+    var origin = ORIGINS[opts.origin] || ORIGINS['鄉勇'];
+    Object.keys(origin.skills).forEach(function (s) { skills[s] = origin.skills[s]; });
+    return {
+      version: 1,
+      date: { year: 184, month: 1, xun: 1 },
+      player: {
+        name: opts.name || '', zi: opts.zi || '', age: opts.age || 18,
+        birthplace: opts.birthplace || '豫州', origin: opts.origin || '鄉勇',
+        status: '白身', lord: null, office: null,
+        money: origin.money || 120, fame: 5, merit: 0,
+        skills: skills, health: 100, ap: 3
+      },
+      relations: [],   /* {name, affinity, tags, where, plan, lastMeet} */
+      quests: [],      /* {id, type, stage, deadline, reward} */
+      factions: [],    /* {name, lord, territories, relation} */
+      chronicle: [],   /* {year, events[]} */
+      items: [],
+      family: { spouse: null, children: [] }
+    };
+  }
+  /* 附在玩家訊息的面板資料摘要：只帶本回合需要的部分，避免 token 膨脹與劇透。 */
+  function summary(state, focusNames) {
+    var rel = state.relations.filter(function (r) {
+      return !focusNames || focusNames.indexOf(r.name) >= 0;
+    });
+    return {
+      date: state.date,
+      player: {
+        name: state.player.name, age: state.player.age,
+        status: state.player.status, lord: state.player.lord,
+        fame: state.player.fame, skills: state.player.skills
+      },
+      relations: rel
+    };
+  }
+  return { SKILLS: SKILLS, ORIGINS: ORIGINS, initial: initial, summary: summary };
+})();

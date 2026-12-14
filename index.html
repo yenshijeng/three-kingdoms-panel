@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三國立志傳</title>
+<link rel="stylesheet" href="css/panel.css"></head><body><div class="phone">
+<header><div><h1>三國立志傳</h1><div class="sub">中平元年・正月上旬・潁川</div></div><div class="seal">白身</div></header>
+<section class="stats"><div class="stat">年齡<b>18</b></div><div class="stat">金錢<b>120</b></div><div class="stat">名聲<b>5</b></div><div class="stat">行動點<b id="ap">3</b></div></section>
+<main>
+<section class="page on" id="p-人物">
+<div class="card"><h2>身分階梯</h2><p class="muted">白身 → 鄉勇 → 屯長 → 校尉。下一階：名聲 20、武藝 30、完成委託 3 件。</p><div class="bar"><i style="width:28%"></i></div></div>
+<div class="card"><h2>技能</h2><div id="skills"></div></div>
+<div class="card"><h2>年表</h2><p class="muted">184 年：天下將亂，黃巾暗起。你在潁川聽見了第一聲風雷。</p></div>
+</section>
+<section class="page" id="p-交遊">
+<div class="card"><h2>待處理 <span class="dot"></span></h2><p class="muted">一封挑戰書送到門前：城外遊俠想與你切磋武藝。</p><button class="act" onclick="duel.showModal()">應戰（判定彈層示範）</button></div>
+<div class="card"><h2>荀彧・親近</h2><p class="muted">所在地：潁川。已知動向：近日常與鄉中士人清談。可用行動：拜訪、請教、打聽情報。</p><div class="chips"><button class="chip">拜訪</button><button class="chip">請教智謀</button><button class="chip">打聽情報</button></div></div>
+<div class="card"><h2>關羽・泛泛</h2><p class="muted">所在地：涿郡（傳聞）。上次見面：尚未結識。</p></div>
+</section>
+<section class="page" id="p-行動">
+<div class="card"><h2>本旬行動（點選排程）</h2><div class="chips" id="actions"></div><p class="muted" id="plan">尚未排程。建議：修練武藝、拜訪荀彧、接一張委託。</p></div>
+<div class="card"><h2>卷軸事件</h2><p class="muted">鄉里傳聞太平道信徒夜聚。參戰、旁觀，還是避走？</p><div class="chips"><button class="chip">前往查看</button><button class="chip">旁觀</button><button class="chip">避走</button></div></div>
+<button class="act" onclick="alert('原型示範：正式版會先結算成長與收支，再把本旬最重要的場面送給 AI 演出。')">度過本旬</button>
+</section>
+<section class="page" id="p-委託">
+<div class="card"><h2>護送糧車至陽翟</h2><p class="muted">難度：低｜報酬：80 金｜期限：本月下旬｜委託人：鄉中富戶</p><button class="act ghost">接取委託</button></div>
+<div class="card"><h2>尋訪失蹤的醫者</h2><p class="muted">難度：中｜報酬：名聲 +8｜線索進度 1/3</p><div class="bar"><i style="width:33%"></i></div></div>
+</section>
+<section class="page" id="p-天下">
+<div class="card"><h2>天下版圖</h2><div class="map">
+<div class="zhou">幽州<small>劉虞</small></div><div class="zhou">冀州<small>韓馥</small></div><div class="zhou">青州<small>焦和</small></div><div class="zhou">徐州<small>陶謙</small></div>
+<div class="zhou">并州<small>丁原</small></div><div class="zhou">司隸<small>朝廷</small></div><div class="zhou chaos">兗州<small>太平道漸盛</small></div><div class="zhou me">豫州<small>你在這裡</small></div>
+<div class="zhou">涼州<small>董卓</small></div><div class="zhou">益州<small>劉焉</small></div><div class="zhou">荊州<small>王叡</small></div><div class="zhou">揚州<small>陳溫</small></div>
+</div><p class="muted">簡化版圖：州郡色塊與勢力歸屬，隨天下大勢變化。交州、交趾在更南方，暫略。</p></div>
+<div class="card"><h2>天下大事</h2><p class="muted">只顯示已發生之事，不預告未來。184 年正月：各地太平道活動漸盛。</p></div>
+<div class="card"><h2>酒館傳聞</h2><p class="muted">「涿郡有個賣草鞋的，好像要招募鄉勇。」真假未明，查證後入帳。</p></div>
+</section>
+</main>
+<nav id="nav"></nav></div>
+<dialog id="duel"><h2>單挑・第一回合</h2><p class="muted">面板逐回合判定，結果先給你看，確認後才送 AI 一次演出全程。</p>
+<button class="choice" onclick="pick(this)">挺槍直刺（武藝＋騎術）</button>
+<button class="choice" onclick="pick(this)">守勢待變（穩健）</button>
+<button class="choice" onclick="pick(this)">詐敗誘敵（高風險）</button>
+<p id="duelResult" class="muted"></p><button class="act ghost" onclick="duel.close()">關閉</button></dialog>
+<script src="js/state.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script></body></html>
