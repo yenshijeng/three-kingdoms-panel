@@ -155,11 +155,18 @@
   /* AI 事件白名單驗證：quote 必須是 AI 原文子字串，數值夾上限，
    * 金錢/技能/官職不在白名單，出現即整批拒收該條。 */
   var EVENT_CAPS = { note: { text: 120 }, bond: { dir: 1 }, rep: { points: 10 }, clue: {}, item: {}, npc: {} };
+  /* quote 比對正規化：全半形標點與空白差異不算造假，內容造假才拒。 */
+  function normQuote(t) {
+    return String(t || '').replace(/[，、]/g, ',').replace(/。/g, '.')
+      .replace(/！/g, '!').replace(/？/g, '?').replace(/[：]/g, ':')
+      .replace(/[「『]/g, '"').replace(/[」』]/g, '"').replace(/\s+/g, '');
+  }
   function validateEvents(events, aiText) {
+    var normBody = normQuote(aiText);
     var accepted = [], rejected = [];
     (events || []).forEach(function (e) {
       if (!e || !(e.type in EVENT_CAPS)) { rejected.push({ e: e, why: '不在白名單' }); return; }
-      if (!e.quote || aiText.indexOf(e.quote) === -1) { rejected.push({ e: e, why: 'quote 不在原文' }); return; }
+      if (!e.quote || normBody.indexOf(normQuote(e.quote)) === -1) { rejected.push({ e: e, why: 'quote 不在原文' }); return; }
       if (e.type === 'note' && (e.text || '').length > EVENT_CAPS.note.text) { rejected.push({ e: e, why: 'note 超長' }); return; }
       if (e.type === 'bond' && e.dir !== 1 && e.dir !== -1) { rejected.push({ e: e, why: 'bond dir 不合法' }); return; }
       if (e.type === 'rep' && Math.abs(e.points || 0) > EVENT_CAPS.rep.points) { rejected.push({ e: e, why: 'rep 超上限' }); return; }

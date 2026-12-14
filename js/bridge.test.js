@@ -27,3 +27,11 @@ assert.strictEqual(state.quests[0].stage, 1);
 
 assert.strictEqual(B.ingest(state, '沒有事件區塊', aiBody, E).ok, false);
 console.log('bridge tests passed');
+
+// YAML 容錯：AI 把事件寫成 YAML 也能入帳
+const yamlState = { date: { year: 184, month: 1, xun: 1 }, player: { fame: 5 }, relations: [], quests: [], items: [] };
+const yamlEv = '```sgs\nevents:\n  - type: note\n    content: 太平道傳言\n    quote: "蒼天已死"\n```';
+const yr = B.ingest(yamlState, yamlEv, '老者高喊蒼天已死，眾人變色。', E);
+assert.strictEqual(yr.ok, true);
+assert.strictEqual(yamlState.notes[0].text, '太平道傳言');
+console.log('yaml fallback passed');

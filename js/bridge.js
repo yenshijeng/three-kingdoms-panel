@@ -17,11 +17,31 @@
   function parseEventBlock(text) {
     if (!text) return null;
     var m = String(text).match(/\{[\s\S]*"protocol"\s*:\s*"sangoku\/v1"[\s\S]*\}/);
-    if (!m) return null;
+    if (!m) return parseYamlEvents(text);
     try {
       var j = JSON.parse(m[0]);
       return Array.isArray(j.events) ? j.events : null;
     } catch (e) { return null; }
+  }
+
+  /* YAML 容錯：AI 偶爾把事件區塊寫成 YAML（type/content/quote），
+   * 寬容解析並正規化欄位（content→text），驗證規則不變。 */
+  function parseYamlEvents(text) {
+    var block = String(text).match(/```sgs\s*([\s\S]*?)```/);
+    if (!block || block[1].indexOf('events:') === -1) return null;
+    var events = [], cur = null;
+    block[1].split('\n').forEach(function (line) {
+      var item = line.match(/^\s*-\s*type:\s*(\S+)\s*$/);
+      if (item) { cur = { type: item[1] }; events.push(cur); return; }
+      var kv = line.match(/^\s+(\w+):\s*(.*?)\s*$/);
+      if (cur && kv) {
+        var v = kv[2].replace(/^"|"$/g, '');
+        if (kv[1] === 'content') cur.text = v;
+        else if (kv[1] === 'dir' || kv[1] === 'points') cur[kv[1]] = parseInt(v, 10);
+        else cur[kv[1]] = v;
+      }
+    });
+    return events.length ? events : null;
   }
 
   /* 入帳：只套用已驗證事件。回傳每條的結果說明供 UI 顯示。 */
