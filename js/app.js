@@ -11,3 +11,26 @@ else if(chosen.length<3){chosen.push(a);b.classList.add("sel")}
 document.getElementById("ap").textContent=3-chosen.length;
 document.getElementById("plan").textContent=chosen.length?"本旬排程："+chosen.join(" → "):"尚未排程。"};document.getElementById("actions").append(b)});
 function pick(b){document.getElementById("duelResult").textContent="你選了「"+b.textContent+"」。原型示範到此，正式版由面板擲判定並顯示勝負關鍵數字。"}
+
+/* 判定接線：單挑三回合、度過本旬結算。結果先顯示，送 AI 演出是下一步。 */
+const demoState={player:{skills:skills,money:120,health:90,office:null,fame:5,merit:0,status:"白身"}};
+let duelRound=0,duelWins=0,duelLosses=0,duelLog=[];
+function pick(b){
+  if(duelWins>=2||duelLosses>=2)return;
+  const r=SGEngine.skillCheck(skills["武藝"],38,Math.random,parseFloat(b.dataset.bonus));
+  duelRound++; if(r.success)duelWins++; else duelLosses++;
+  duelLog.push("第"+duelRound+"回合「"+b.textContent.split("（")[0]+"」成功率 "+r.chance+"%，擲出 "+r.roll+" → "+(r.success?"得手":"失手")+(r.crit?(r.success?"（大成功）":"（大失敗）"):""));
+  document.getElementById("duelResult").textContent=duelLog.join("；");
+  document.getElementById("duelTitle").textContent=
+    (duelWins>=2?"單挑・你勝了":duelLosses>=2?"單挑・你敗了":"單挑・第"+(duelRound+1)+"回合")+"（"+duelWins+"："+duelLosses+"）";
+}
+function settle(){
+  const map={"修練武藝":{type:"修練",skill:"武藝",method:"自修"},"經商":{type:"經商"},
+             "行醫":{type:"行醫"},"休息":{type:"休息"},"從軍":{type:"從軍"}};
+  const actions=chosen.map(a=>map[a]||{type:a});
+  const s=SGEngine.settleXun(demoState,actions,Math.random);
+  const gains=Object.entries(s.skillGains).map(([k,v])=>k+" +"+v).join("、")||"無";
+  document.getElementById("settleResult").textContent=
+    "本旬結算：技能成長 "+gains+"；金錢 "+(s.moneyDelta>=0?"+":"")+s.moneyDelta+"（餘 "+s.moneyAfter+"）；健康 → "+s.healthAfter+
+    (s.notes.length?"；"+s.notes.join("；"):"")+"。下一步把最重要的一幕送給 AI 演出。";
+}

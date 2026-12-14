@@ -12,14 +12,14 @@
 <div class="card"><h2>年表</h2><p class="muted">184 年：天下將亂，黃巾暗起。你在潁川聽見了第一聲風雷。</p></div>
 </section>
 <section class="page" id="p-交遊">
-<div class="card"><h2>待處理 <span class="dot"></span></h2><p class="muted">一封挑戰書送到門前：城外遊俠想與你切磋武藝。</p><button class="act" onclick="duel.showModal()">應戰（判定彈層示範）</button></div>
+<div class="card"><h2>待處理 <span class="dot"></span></h2><p class="muted">一封挑戰書送到門前：城外遊俠想與你切磋武藝。</p><button class="act" onclick="duel.showModal()">應戰</button></div>
 <div class="card"><h2>荀彧・親近</h2><p class="muted">所在地：潁川。已知動向：近日常與鄉中士人清談。可用行動：拜訪、請教、打聽情報。</p><div class="chips"><button class="chip">拜訪</button><button class="chip">請教智謀</button><button class="chip">打聽情報</button></div></div>
 <div class="card"><h2>關羽・泛泛</h2><p class="muted">所在地：涿郡（傳聞）。上次見面：尚未結識。</p></div>
 </section>
 <section class="page" id="p-行動">
 <div class="card"><h2>本旬行動（點選排程）</h2><div class="chips" id="actions"></div><p class="muted" id="plan">尚未排程。建議：修練武藝、拜訪荀彧、接一張委託。</p></div>
 <div class="card"><h2>卷軸事件</h2><p class="muted">鄉里傳聞太平道信徒夜聚。參戰、旁觀，還是避走？</p><div class="chips"><button class="chip">前往查看</button><button class="chip">旁觀</button><button class="chip">避走</button></div></div>
-<button class="act" onclick="alert('原型示範：正式版會先結算成長與收支，再把本旬最重要的場面送給 AI 演出。')">度過本旬</button>
+<button class="act" onclick="settle()">度過本旬</button><p class="muted" id="settleResult"></p>
 </section>
 <section class="page" id="p-委託">
 <div class="card"><h2>護送糧車至陽翟</h2><p class="muted">難度：低｜報酬：80 金｜期限：本月下旬｜委託人：鄉中富戶</p><button class="act ghost">接取委託</button></div>
@@ -36,11 +36,12 @@
 </section>
 </main>
 <nav id="nav"></nav></div>
-<dialog id="duel"><h2>單挑・第一回合</h2><p class="muted">面板逐回合判定，結果先給你看，確認後才送 AI 一次演出全程。</p>
-<button class="choice" onclick="pick(this)">挺槍直刺（武藝＋騎術）</button>
-<button class="choice" onclick="pick(this)">守勢待變（穩健）</button>
-<button class="choice" onclick="pick(this)">詐敗誘敵（高風險）</button>
+<dialog id="duel"><h2 id="duelTitle">單挑・第一回合</h2><p class="muted">面板逐回合判定（你的武藝 42 對遊俠 38），結果先給你看，確認後才送 AI 一次演出全程。</p>
+<button class="choice" data-bonus="0.05" onclick="pick(this)">挺槍直刺（武藝＋騎術）</button>
+<button class="choice" data-bonus="0.02" onclick="pick(this)">守勢待變（穩健）</button>
+<button class="choice" data-bonus="0.12" onclick="pick(this)">詐敗誘敵（高風險）</button>
 <p id="duelResult" class="muted"></p><button class="act ghost" onclick="duel.close()">關閉</button></dialog>
 <script src="js/state.js"></script>
 <script src="js/store.js"></script>
+<script src="js/engine.js"></script>
 <script src="js/app.js"></script></body></html>
