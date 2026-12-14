@@ -40,8 +40,9 @@
 <button class="choice" data-bonus="0.05" onclick="pick(this)">挺槍直刺（武藝＋騎術）</button>
 <button class="choice" data-bonus="0.02" onclick="pick(this)">守勢待變（穩健）</button>
 <button class="choice" data-bonus="0.12" onclick="pick(this)">詐敗誘敵（高風險）</button>
-<p id="duelResult" class="muted"></p><button class="act ghost" onclick="duel.close()">關閉</button></dialog>
+<p id="duelResult" class="muted"></p><button class="act" onclick="sendDuel()">送 AI 演出</button><button class="act ghost" onclick="duel.close()">關閉</button></dialog>
 <script src="js/state.js"></script>
 <script src="js/store.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/bridge.js"></script>
 <script src="js/app.js"></script></body></html>

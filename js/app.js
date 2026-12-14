@@ -34,3 +34,24 @@ function settle(){
     "本旬結算：技能成長 "+gains+"；金錢 "+(s.moneyDelta>=0?"+":"")+s.moneyDelta+"（餘 "+s.moneyAfter+"）；健康 → "+s.healthAfter+
     (s.notes.length?"；"+s.notes.join("；"):"")+"。下一步把最重要的一幕送給 AI 演出。";
 }
+
+/* AI 送出與入帳接線：面板在 loader iframe 內時走 postMessage，
+ * 直接開 Pages 時沒有 loader，改為複製訊息供檢視。 */
+function sendToAI(tag,instruction){
+  const summary=SGState.summary({date:{year:184,month:1,xun:1},player:Object.assign({name:"",age:18,status:"白身",lord:null,fame:demoState.player.fame,skills:skills}),relations:[]});
+  const text=SGBridge.buildMessage(tag,instruction,summary);
+  if(window.parent!==window){parent.postMessage({lt:1,t:"fill",text:text,send:true,keep:true},"*");}
+  else{navigator.clipboard&&navigator.clipboard.writeText(text);alert("不在 LunaTalk 面板內，訊息已複製到剪貼簿：\n"+text.slice(0,200)+"…");}
+}
+function sendDuel(){
+  if(duelWins<2&&duelLosses<2){alert("先打完單挑判定");return;}
+  sendToAI("單挑","面板判定完成：玩家"+(duelWins>=2?"勝":"敗")+"（"+duelWins+"："+duelLosses+"）。逐回合："+duelLog.join("；")+"。請一次演出全程，不要改寫勝負與數字。");
+}
+window.addEventListener("message",function(e){
+  const d=e.data; if(!d||d.lt!==1)return;
+  if(d.t==="events"){
+    const r=SGBridge.ingest(demoState,d.text,d.body,SGEngine);
+    alert("事件入帳：\n"+(r.log.join("\n")||"無")+(r.rejected.length?"\n拒收 "+r.rejected.length+" 條（"+r.rejected.map(x=>x.why).join("、")+"）":""));
+  }else if(d.t==="fillres"){alert(d.s);}
+});
+parent!==window&&parent.postMessage({lt:1,t:"ready"},"*");

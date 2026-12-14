@@ -30,9 +30,12 @@
 - `js/store.js`：存檔層
 - `js/engine.js`：判定引擎（技能判定、三回合對抗、修練成長、本旬結算、升格條件、委託生成、AI 事件白名單驗證）
 - `js/engine.test.js`：引擎測試，`node js/engine.test.js`
-- `js/app.js`：頁面切換、行動排程、判定彈層接線
+- `js/bridge.js`：AI 訊息組裝、事件區塊解析與入帳（附測試）
+- `loader/loader.js`：聊天頁載入器（iframe 面板、填入送出、事件掃描去重）
+- `js/app.js`：頁面切換、行動排程、判定與 AI 送出接線
+- `docs/protocol.md`：sangoku/v1 通訊協定
 - `docs/`：藍圖與面板頁面設計
 
 ## 狀態
 
-骨架＋判定引擎階段：單挑三回合與本旬結算已接線可玩；AI 訊息送出與事件入帳下一步。
+骨架＋判定引擎＋AI 通訊階段：單挑與本旬結算可玩，標籤訊息送出與事件入帳已接線；下一步 LunaTalk 卡與世界書。
