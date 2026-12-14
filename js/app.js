@@ -48,6 +48,7 @@ function render(){
   document.getElementById("chronicleText").textContent=years.length
     ? years.map(y=>y.year+" 年："+(y.events||[]).join("；")).join("\n")
     : d.year+" 年：天下將亂，黃巾暗起。"+(p.name?p.name:"你")+"在"+p.birthplace+"聽見了第一聲風雷。";
+  renderRelations();renderQuests();
 }
 
 /* ---- 創角 ---- */
@@ -131,6 +132,8 @@ function settle(){
   document.getElementById("settleResult").textContent=
     "本旬結算（"+planText+"）：技能成長 "+gains+"；金錢 "+(s.moneyDelta>=0?"+":"")+s.moneyDelta+"（餘 "+s.moneyAfter+"）；健康 → "+s.healthAfter+
     (s.notes.length?"；"+s.notes.join("；"):"")+"。已推進至"+state.date.year+"年"+MONTHS[state.date.month-1]+XUN[state.date.xun-1]+"並存檔。";
+  const qNotes=tickQuests();
+  if(qNotes.length)document.getElementById("settleResult").textContent+=" "+qNotes.join("；")+"。";
   chosen.length=0;syncPlan();render();persist();
 }
 
@@ -148,9 +151,9 @@ function pick(b){
 }
 
 /* ---- AI 送出與事件入帳 ---- */
-function sendToAI(tag,instruction){
+function sendToAI(tag,instruction,focus){
   if(!state){openCreation();return;}
-  const text=SGBridge.buildMessage(tag,instruction,SGState.summary(state));
+  const text=SGBridge.buildMessage(tag,instruction,SGState.summary(state,focus));
   if(window.parent!==window){parent.postMessage({lt:1,t:"fill",text:text,send:true,keep:true},"*");}
   else{navigator.clipboard&&navigator.clipboard.writeText(text);alert("不在 LunaTalk 面板內，訊息已複製到剪貼簿：\n"+text.slice(0,200)+"…");}
 }
@@ -174,3 +177,66 @@ SGStore.get(SAVE_KEY).then(s=>{
   else{saveStatus("尚無存檔，先創角。");openCreation();}
 }).catch(()=>{saveStatus("讀檔失敗，先創角（存檔碼可匯入舊進度）。");openCreation();});
 parent!==window&&parent.postMessage({lt:1,t:"ready"},"*");
+
+/* ---- 交遊與委託（真實狀態） ---- */
+const AFF=["交惡","冷淡","泛泛","親近","知交"];
+function affLabel(v){return v<=-3?AFF[0]:v<=-1?AFF[1]:v<=1?AFF[2]:v<=3?AFF[3]:AFF[4];}
+function renderRelations(){
+  const box=document.getElementById("relations");if(!box||!state)return;
+  if(!state.relations.length){box.innerHTML='<div class="card"><p class="muted">尚未結識任何人。拜訪與際遇會把人物帶進這裡。</p></div>';return;}
+  box.innerHTML=state.relations.map(r=>`
+    <div class="card"><h2>${r.name}・${affLabel(r.affinity)}（${r.affinity}）</h2>
+    <p class="muted">所在地：${r.where||"不明"}${r.plan?"。已知動向："+r.plan:""}。${r.lastMeet||""}</p>
+    <div class="chips">
+      <button class="chip" onclick="visit('${r.name}','近況')">拜訪</button>
+      <button class="chip" onclick="visit('${r.name}','天下大勢')">談天下大勢</button>
+      <button class="chip" onclick="visit('${r.name}','打聽情報')">打聽情報</button>
+    </div></div>`).join("");
+}
+function visit(name,topic){
+  if(!state){openCreation();return;}
+  sendToAI("拜訪","玩家登門拜訪"+name+"，話題："+topic+"。請演出拜訪對話，關係變化依對話內容以 bond 事件回報，情報以 note、人物動向以 npc 事件回報。",[name]);
+}
+function ensureBoard(){
+  if(!state)return;
+  state.questBoard=state.questBoard||[];
+  while(state.questBoard.length<3)state.questBoard.push(SGEngine.genQuest(state,Math.random));
+}
+function refreshBoard(){if(!state){openCreation();return;}state.questBoard=[];ensureBoard();renderQuests();persist();}
+function renderQuests(){
+  const board=document.getElementById("questBoard"),active=document.getElementById("questsActive");
+  if(!board||!state)return;ensureBoard();
+  board.innerHTML=state.questBoard.map(q=>`
+    <div class="card"><h2>${q.type}委託</h2>
+    <p class="muted">難度 ${q.difficulty}｜報酬 ${q.rewardMoney} 金、名聲 +${q.rewardFame}｜期限 ${q.deadlineXun} 旬｜進度 ${q.stages} 段</p>
+    <button class="act ghost" onclick="acceptQuest('${q.id}')">接取委託</button></div>`).join("");
+  active.innerHTML=state.quests.length?state.quests.map(q=>`
+    <div class="card"><h2>${q.type}委託（進行中）</h2>
+    <p class="muted">線索進度 ${q.stage}/${q.stages}｜剩 ${q.deadlineXun} 旬｜報酬 ${q.rewardMoney} 金、名聲 +${q.rewardFame}</p>
+    <div class="bar"><i style="width:${Math.round(q.stage/q.stages*100)}%"></i></div></div>`).join("")
+    :'<p class="muted">尚無進行中委託。</p>';
+}
+function acceptQuest(id){
+  if(!state){openCreation();return;}
+  const i=state.questBoard.findIndex(q=>q.id===id);if(i<0)return;
+  const q=state.questBoard.splice(i,1)[0];state.quests.push(q);ensureBoard();
+  renderQuests();persist();
+  sendToAI("委託","玩家接取委託："+q.type+"，難度"+q.difficulty+"，報酬"+q.rewardMoney+"金、名聲+"+q.rewardFame+"，期限"+q.deadlineXun+"旬，委託編號"+q.id+"。請套上在地故事與委託人，演出接取場面，進度以 clue 事件回報（questId 用"+q.id+"）。");
+}
+/* 本旬結算後處理委託：期限遞減、完成結算、逾期移除。 */
+function tickQuests(){
+  if(!state)return[];
+  const notes=[];
+  state.quests=state.quests.filter(q=>{
+    if(q.stage>=q.stages){
+      state.player.money+=q.rewardMoney;state.player.fame+=q.rewardFame;
+      state.player.merit=(state.player.merit||0)+q.tier*10;
+      notes.push("委託完成："+q.type+"，得 "+q.rewardMoney+" 金、名聲 +"+q.rewardFame);
+      return false;
+    }
+    q.deadlineXun--;
+    if(q.deadlineXun<0){notes.push("委託逾期："+q.type+"，委託人失望而去");return false;}
+    return true;
+  });
+  return notes;
+}

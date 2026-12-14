@@ -14,8 +14,7 @@
 </section>
 <section class="page" id="p-交遊">
 <div class="card"><h2>待處理 <span class="dot"></span></h2><p class="muted">一封挑戰書送到門前：城外遊俠想與你切磋武藝。</p><button class="act" onclick="duel.showModal()">應戰</button></div>
-<div class="card"><h2>荀彧・親近</h2><p class="muted">所在地：潁川。已知動向：近日常與鄉中士人清談。可用行動：拜訪、請教、打聽情報。</p><div class="chips"><button class="chip">拜訪</button><button class="chip">請教智謀</button><button class="chip">打聽情報</button></div></div>
-<div class="card"><h2>關羽・泛泛</h2><p class="muted">所在地：涿郡（傳聞）。上次見面：尚未結識。</p></div>
+<div id="relations"></div>
 </section>
 <section class="page" id="p-行動">
 <div class="card"><h2>本旬行動（點選排程）</h2><div class="chips" id="actions"></div><p class="muted" id="plan">尚未排程。建議：修練武藝、拜訪荀彧、接一張委託。</p></div>
@@ -23,8 +22,9 @@
 <button class="act" onclick="settle()">度過本旬</button><p class="muted" id="settleResult"></p>
 </section>
 <section class="page" id="p-委託">
-<div class="card"><h2>護送糧車至陽翟</h2><p class="muted">難度：低｜報酬：80 金｜期限：本月下旬｜委託人：鄉中富戶</p><button class="act ghost">接取委託</button></div>
-<div class="card"><h2>尋訪失蹤的醫者</h2><p class="muted">難度：中｜報酬：名聲 +8｜線索進度 1/3</p><div class="bar"><i style="width:33%"></i></div></div>
+<div class="card"><h2>委託板</h2><p class="muted">面板生成參數，AI 接取時套上在地故事。完成由面板結算報酬與名聲。</p><div class="chips"><button class="chip" onclick="refreshBoard()">刷新委託板</button></div></div>
+<div id="questBoard"></div>
+<div class="card"><h2>進行中</h2><div id="questsActive"><p class="muted">尚無進行中委託。</p></div></div>
 </section>
 <section class="page" id="p-天下">
 <div class="card"><h2>天下版圖</h2><div class="map">
